@@ -1,12 +1,142 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
-  output   = "../lib/generated/prisma"
 }
 
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
+  url      = "file:./data/app.db"
+}
+
+model Product {
+  id           String         @id @default(cuid())
+  codeGheller  String         @unique
+  codeNomy     String?
+  description  String
+  inventory    Int            @default(0)
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  photos       ProductPhoto[]
+  orderLines   OrderLine[]
+  pendingItems PendingItem[]
+  received     ReceivedItem[]
+  sales        Sale[]
+  watchlistItems WatchlistItem[]
+
+  @@index([codeNomy])
+}
+
+model ProductPhoto {
+  id         String   @id @default(cuid())
+  productId  String
+  filePath   String
+  createdAt  DateTime @default(now())
+
+  product    Product  @relation(fields: [productId], references: [id])
+  @@index([productId])
+}
+
+model FileUpload {
+  id          String   @id @default(cuid())
+  type        String
+  fileName    String
+  filePath    String
+  sizeBytes   Int
+  uploadedAt  DateTime @default(now())
+  meta        Json?
+}
+
+model OrderNote {
+  id             String     @id @default(cuid())
+  fileName       String?
+  noteType       String
+  status         String
+  currency       String?
+  createdBy      String?
+  fileUploadedAt DateTime?
+  placedAt       DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  lines          OrderLine[]
+
+  @@index([status])
+  @@index([noteType])
+}
+
+model OrderLine {
+  id             String    @id @default(cuid())
+  orderNoteId    String
+  productId      String
+  numeroDeBolsa  String?
+  quantity       Int
+  unitPrice      Decimal?
+  codeGheller    String
+  codeNomy       String?
+  description    String?
+  remarks        String?
+
+  orderNote      OrderNote @relation(fields: [orderNoteId], references: [id])
+  product        Product   @relation(fields: [productId], references: [id])
+  pendingItem    PendingItem?
+  receivedItems  ReceivedItem[]
+
+  @@index([orderNoteId])
+  @@index([productId])
+  @@index([codeGheller])
+}
+
+model PendingItem {
+  id           String    @id @default(cuid())
+  orderLineId  String    @unique
+  productId    String
+  remainingQty Int
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  orderLine    OrderLine @relation(fields: [orderLineId], references: [id])
+  product      Product   @relation(fields: [productId], references: [id])
+
+  @@index([productId])
+}
+
+model ReceivedItem {
+  id           String    @id @default(cuid())
+  orderLineId  String
+  productId    String
+  receivedQty  Int
+  receivedAt   DateTime  @default(now())
+  remarks      String?
+
+  orderLine    OrderLine @relation(fields: [orderLineId], references: [id])
+  product      Product   @relation(fields: [productId], references: [id])
+
+  @@index([orderLineId])
+  @@index([productId, receivedAt])
+}
+
+model WatchlistItem {
+  id            String   @id @default(cuid())
+  productId     String
+  attemptedNote String
+  reason        String
+  status        String
+  createdAt     DateTime @default(now())
+  clearedAt     DateTime?
+
+  product       Product  @relation(fields: [productId], references: [id])
+
+  @@index([productId, status])
+}
+
+model Sale {
+  id        String   @id @default(cuid())
+  productId String
+  qty       Int
+  price     Decimal?
+  soldAt    DateTime
+  source    String?
+  product   Product   @relation(fields: [productId], references: [id])
+
+  @@index([productId, soldAt])
 }
