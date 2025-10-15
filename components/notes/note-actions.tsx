@@ -14,7 +14,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { Trash2, ArrowLeft } from 'lucide-react'
+import { Trash2, ArrowLeft, Download } from 'lucide-react'
 
 interface NoteActionsProps {
   noteId: string
@@ -48,6 +48,11 @@ export function NoteActions({ noteId, fileName, totalLines, acceptedLines }: Not
     }
   }
 
+  const handleDownload = () => {
+    // Trigger browser download to the API endpoint
+    window.location.href = `/api/notes/${noteId}/download`
+  }
+
   return (
     <div className="flex items-center gap-2">
       <Button
@@ -57,6 +62,16 @@ export function NoteActions({ noteId, fileName, totalLines, acceptedLines }: Not
       >
         <ArrowLeft className="h-4 w-4 mr-2" />
         Back to Notes
+      </Button>
+
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={handleDownload}
+        disabled={!fileName}
+      >
+        <Download className="h-4 w-4 mr-2" />
+        Download File
       </Button>
 
       <AlertDialog>

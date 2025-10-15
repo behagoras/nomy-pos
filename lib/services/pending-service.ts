@@ -98,3 +98,20 @@ export async function clearWatchlistForProduct(productId: string) {
   })
 }
 
+/**
+ * Auto-clear all OPEN watchlist items for the product if there are no
+ * pending items (remainingQty > 0) for that product.
+ */
+export async function autoClearWatchlistIfNoPending(productId: string) {
+  const anyPending = await prisma.pendingItem.findFirst({
+    where: { productId, remainingQty: { gt: 0 } },
+    select: { id: true },
+  })
+
+  if (!anyPending) {
+    await clearWatchlistForProduct(productId)
+    return true
+  }
+  return false
+}
+

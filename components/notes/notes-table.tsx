@@ -21,7 +21,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { Trash2, Eye } from 'lucide-react'
+import { Trash2, Eye, Download } from 'lucide-react'
 
 interface Note {
   id: string
@@ -57,6 +57,12 @@ export function NotesTable({ notes }: NotesTableProps) {
   const handleViewClick = (e: React.MouseEvent, noteId: string) => {
     e.stopPropagation() // Prevent row click
     router.push(`/notes/${noteId}`)
+  }
+
+  const handleDownloadClick = (e: React.MouseEvent, noteId: string, hasFile: boolean) => {
+    e.stopPropagation() // Prevent row click
+    if (!hasFile) return
+    window.location.href = `/api/notes/${noteId}/download`
   }
 
   const handleDelete = async () => {
@@ -97,7 +103,7 @@ export function NotesTable({ notes }: NotesTableProps) {
               <TableHead className="text-right">Accepted</TableHead>
               <TableHead className="text-right">Blocked</TableHead>
               <TableHead>Date</TableHead>
-              <TableHead className="w-32">Actions</TableHead>
+              <TableHead className="w-40">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -140,6 +146,14 @@ export function NotesTable({ notes }: NotesTableProps) {
                       onClick={(e) => handleViewClick(e, note.id)}
                     >
                       <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => handleDownloadClick(e, note.id, Boolean(note.fileName))}
+                      disabled={!note.fileName}
+                    >
+                      <Download className="h-4 w-4" />
                     </Button>
                     <Button
                       variant="outline"
