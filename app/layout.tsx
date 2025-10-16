@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import {
+  ClerkProvider,
+  SignedIn,
+  SignedOut,
+  SignInButton,
+  UserButton,
+} from "@clerk/nextjs";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,11 +38,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <div className="flex h-screen bg-gray-50">
+    <ClerkProvider>
+      <html lang="en">
+        <body
+          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        >
+          <div className="flex h-screen bg-gray-50">
           {/* Sidebar */}
           <aside className="w-64 bg-white border-r border-gray-200">
             <div className="flex flex-col h-full">
@@ -49,6 +57,20 @@ export default function RootLayout({
                     Gheller Pedidos MVP
                   </p>
                 </Link>
+              </div>
+
+              {/* Auth */}
+              <div className="p-4 border-b border-gray-200">
+                <SignedOut>
+                  <div className="flex items-center gap-2">
+                    <SignInButton />
+                  </div>
+                </SignedOut>
+                <SignedIn>
+                  <div className="flex items-center">
+                    <UserButton />
+                  </div>
+                </SignedIn>
               </div>
 
               {/* Navigation */}
@@ -91,8 +113,9 @@ export default function RootLayout({
           <main className="flex-1 overflow-auto">
             {children}
           </main>
-        </div>
-      </body>
-    </html>
+          </div>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
