@@ -320,3 +320,4 @@ For issues or questions:
 **Version:** 1.0  
 **Last Updated:** October 14, 2025  
 **Status:** V1 Complete, V2 In Planning
+# nomy-pos
